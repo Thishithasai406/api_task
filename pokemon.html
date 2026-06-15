@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokémon Strength Comparison</title>
+</head>
+<body>
+
+    <input id="pokemon1" placeholder="Enter first Pokémon name">
+    <input id="pokemon2" placeholder="Enter second Pokémon name">
+    
+    <button onclick="whichPokemonIsStronger(
+        document.getElementById('pokemon1').value,
+        document.getElementById('pokemon2').value
+    )">
+        Compare
+    </button>
+
+    <div id="result"></div>
+
+    <script>
+        function whichPokemonIsStronger(pokemon1, pokemon2) {
+            pokemon1 = pokemon1.trim().toLowerCase();
+            pokemon2 = pokemon2.trim().toLowerCase();
+
+            if (!pokemon1 || !pokemon2) {
+                document.getElementById("result").innerHTML =
+                    "Please enter both Pokémon names.";
+                return;
+            }
+
+            const url1 = `https://pokeapi.co/api/v2/pokemon/${pokemon1}`;
+            const url2 = `https://pokeapi.co/api/v2/pokemon/${pokemon2}`;
+
+            Promise.all([fetch(url1), fetch(url2)])
+                .then(responses => {
+                    if (!responses[0].ok || !responses[1].ok) {
+                        throw new Error("One or both Pokémon were not found.");
+                    }
+
+                    return Promise.all(
+                        responses.map(response => response.json())
+                    );
+                })
+                .then(data => {
+                    const pokemon1Data = data[0];
+                    const pokemon2Data = data[1];
+
+                    const pokemon1Attack = pokemon1Data.stats.find(
+                        stat => stat.stat.name === "attack"
+                    ).base_stat;
+
+                    const pokemon2Attack = pokemon2Data.stats.find(
+                        stat => stat.stat.name === "attack"
+                    ).base_stat;
+
+                    if (pokemon1Attack > pokemon2Attack) {
+                        document.getElementById("result").innerHTML =
+                            `${pokemon1Data.name} is stronger than ${pokemon2Data.name}<br>
+                             Attack: ${pokemon1Attack} vs ${pokemon2Attack}`;
+                    } else if (pokemon2Attack > pokemon1Attack) {
+                        document.getElementById("result").innerHTML =
+                            `${pokemon2Data.name} is stronger than ${pokemon1Data.name}<br>
+                             Attack: ${pokemon2Attack} vs ${pokemon1Attack}`;
+                    } else {
+                        document.getElementById("result").innerHTML =
+                            `${pokemon1Data.name} and ${pokemon2Data.name} have the same attack power (${pokemon1Attack})`;
+                    }
+                })
+                .catch(error => {
+                    document.getElementById("result").innerHTML =
+                        error.message;
+                });
+        }
+    </script>
+
+</body>
+</html>
